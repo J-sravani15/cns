@@ -3,6 +3,7 @@
 
 <head>
   <title>Diffie-Hellman Key Exchange</title>
+
   <style>
     body {
       font-family: Arial;
@@ -54,16 +55,13 @@
       Prime Number (q):<br>
       <input type="number" name="q" value="{{ q }}"><br>
 
-      Primitive Root / Base (alpha):<br>
-      <input type="number" name="alpha" value="{{ alpha }}"><br>
-
-      Private Key of Xa:<br>
+      Private Key (XA):<br>
       <input type="number" name="xa" value="{{ xa }}"><br>
 
-      Private Key of Xb:<br>
+      Private Key (XB):<br>
       <input type="number" name="xb" value="{{ xb }}"><br>
 
-      <button type="submit">Generate Keys</button>
+      <button type="submit">Generate Key</button>
     </form>
 
     {% if message %}
@@ -72,10 +70,23 @@
 
     {% if ya != "" %}
     <div class="result">
-      <p>Public Key of Ya: {{ ya }}</p>
-      <p>Public Key of Yb: {{ yb }}</p>
-      <p>Shared Key computed by Ya: {{ ka }}</p>
-      <p>Shared Key computed by Yb: {{ kb }}</p>
+
+      <p><b>Primitive Root (auto-selected):</b> {{ alpha }}</p>
+
+      <p><b>Public Keys:</b></p>
+      <p>Ya = {{ ya }}</p>
+      <p>Yb = {{ yb }}</p>
+
+      <p><b>Shared Key:</b></p>
+      <p>Ka = {{ ka }}</p>
+      <p>Kb = {{ kb }}</p>
+
+      {% if ka == kb %}
+      <p>✅ Keys Match!</p>
+      {% else %}
+      <p>❌ Keys Do Not Match!</p>
+      {% endif %}
+
     </div>
     {% endif %}
   </div>
