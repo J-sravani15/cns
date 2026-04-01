@@ -12,36 +12,59 @@
       align-items: center;
       height: 100vh;
       margin: 0;
+      background-color: white;
     }
 
     .box {
       border: 2px solid black;
       padding: 30px;
       width: 420px;
+      background: white;
       text-align: center;
     }
 
-    input {
-      width: 90%;
-      padding: 8px;
-      margin: 10px 0;
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 95%;
+      padding: 10px;
+      margin-top: 8px;
     }
 
     button {
-      padding: 8px 15px;
-      margin: 5px;
+      margin-top: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    .constraints {
+      text-align: left;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .result {
+      text-align: left;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .green {
+      color: green;
     }
 
     .message {
       color: red;
-      font-weight: bold;
-    }
-
-    .result {
-      color: green;
-      font-weight: bold;
-      text-align: left;
-      margin-top: 15px;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -52,44 +75,87 @@
     <h2>Diffie-Hellman Key Exchange</h2>
 
     <form method="POST">
-      Prime Number (q):<br>
-      <input type="number" name="q" value="{{ q }}"><br>
 
-      Private Key (XA):<br>
-      <input type="number" name="xa" value="{{ xa }}"><br>
+      <label>Prime Number (q):</label>
+      <input type="number" id="q" name="q" value="{{ q }}">
 
-      Private Key (XB):<br>
-      <input type="number" name="xb" value="{{ xb }}"><br>
+      <label>Primitive Root / Base (alpha):</label>
+      <select name="alpha" id="alpha">
+        <option value="">Select primitive root</option>
+      </select>
+
+      <label>Private Key (XA):</label>
+      <input type="number" name="xa" value="{{ xa }}">
+
+      <label>Private Key (XB):</label>
+      <input type="number" name="xb" value="{{ xb }}">
 
       <button type="submit">Generate Key</button>
     </form>
+
+    <div class="constraints">
+      <b>Constraints:</b>
+      <ul>
+        <li>q must be a prime number</li>
+        <li>1 &lt; XA, XB &lt; q</li>
+      </ul>
+    </div>
 
     {% if message %}
     <p class="message">{{ message }}</p>
     {% endif %}
 
-    {% if ya != "" %}
+    {% if ya %}
     <div class="result">
 
-      <p><b>Primitive Root (auto-selected):</b> {{ alpha }}</p>
+      <p class="green">Public Keys:</p>
+      <p>YA = {{ ya }}</p>
+      <p>YB = {{ yb }}</p>
 
-      <p><b>Public Keys:</b></p>
-      <p>Ya = {{ ya }}</p>
-      <p>Yb = {{ yb }}</p>
-
-      <p><b>Shared Key:</b></p>
-      <p>Ka = {{ ka }}</p>
-      <p>Kb = {{ kb }}</p>
+      <p class="green">Shared Key:</p>
+      <p>KA = {{ ka }}</p>
+      <p>KB = {{ kb }}</p>
 
       {% if ka == kb %}
-      <p>✅ Keys Match!</p>
+      <p class="green">✅ Keys Match!</p>
       {% else %}
-      <p>❌ Keys Do Not Match!</p>
+      <p class="message">❌ Keys Do Not Match!</p>
       {% endif %}
 
     </div>
     {% endif %}
   </div>
+
+  <!-- 🔥 AJAX FOR PRIMITIVE ROOT -->
+  <script>
+    document.getElementById("q").addEventListener("input", function () {
+      let q = this.value;
+
+      if (q === "") return;
+
+      fetch("/get_roots", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ q: q })
+      })
+        .then(res => res.json())
+        .then(data => {
+          let dropdown = document.getElementById("alpha");
+          dropdown.innerHTML = '<option value="">Select primitive root</option>';
+
+          if (data.error) return;
+
+          data.roots.forEach(root => {
+            let opt = document.createElement("option");
+            opt.value = root;
+            opt.textContent = root;
+            dropdown.appendChild(opt);
+          });
+        });
+    });
+  </script>
 
 </body>
 

@@ -38,12 +38,17 @@ def index():
             try:
                 shift_num = int(shift)
 
-                if action == "encrypt":
-                    result = caesar_encrypt(text, shift_num)
-                    result_label = "Encrypted Text"
-                elif action == "decrypt":
-                    result = caesar_decrypt(text, shift_num)
-                    result_label = "Decrypted Text"
+                # ✅ STRICT VALIDATION (0–25 ONLY)
+                if shift_num < 0 or shift_num > 25:
+                    message = "Shift value must be between 0 and 25 only (26 alphabets)."
+                else:
+                    if action == "encrypt":
+                        result = caesar_encrypt(text, shift_num)
+                        result_label = "Encrypted Text"
+                    elif action == "decrypt":
+                        result = caesar_decrypt(text, shift_num)
+                        result_label = "Decrypted Text"
+
             except ValueError:
                 message = "Shift value must be a number."
 

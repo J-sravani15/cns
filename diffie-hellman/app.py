@@ -1,8 +1,7 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-# Fast modular exponentiation
 def mod_power(base, exp, mod):
     result = 1
     base %= mod
@@ -13,59 +12,79 @@ def mod_power(base, exp, mod):
         exp //= 2
     return result
 
-# Function to find primitive root (simple method)
-def find_primitive_root(q):
-    for alpha in range(2, q):
-        values = set()
-        for i in range(1, q):
-            values.add(mod_power(alpha, i, q))
-        if len(values) == q - 1:
-            return alpha
-    return None
+def is_prime(n):
+    if n <= 1:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+# ✅ Primitive roots
+def find_primitive_roots(q):
+    roots = []
+    required_set = set(range(1, q))
+
+    for g in range(2, q):
+        actual_set = set()
+        for power in range(1, q):
+            actual_set.add(mod_power(g, power, q))
+        if actual_set == required_set:
+            roots.append(g)
+
+    return roots
+
+# ✅ AJAX ROUTE
+@app.route("/get_roots", methods=["POST"])
+def get_roots():
+    data = request.get_json()
+    q = int(data.get("q", 0))
+
+    if not is_prime(q):
+        return jsonify({"error": "Not a prime number"})
+
+    roots = find_primitive_roots(q)
+    return jsonify({"roots": roots})
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    q = xa = xb = ""
-    ya = yb = ka = kb = alpha = ""
+    q = alpha = xa = xb = ""
+    ya = yb = ka = kb = ""
     message = ""
 
     if request.method == "POST":
-        q = request.form.get("q", "").strip()
-        xa = request.form.get("xa", "").strip()
-        xb = request.form.get("xb", "").strip()
+        q = request.form.get("q", "")
+        alpha = request.form.get("alpha", "")
+        xa = request.form.get("xa", "")
+        xb = request.form.get("xb", "")
 
-        if not q or not xa or not xb:
-            message = "Please enter all values."
-        else:
-            try:
-                q_num = int(q)
-                xa_num = int(xa)
-                xb_num = int(xb)
+        try:
+            q_num = int(q)
+            alpha_num = int(alpha)
+            xa_num = int(xa)
+            xb_num = int(xb)
 
-                if q_num <= 1 or xa_num <= 0 or xb_num <= 0:
-                    message = "Enter valid positive values."
-                else:
-                    # AUTO primitive root
-                    alpha = find_primitive_root(q_num)
+            if not is_prime(q_num):
+                message = "q must be prime"
 
-                    if alpha is None:
-                        message = "Primitive root not found."
-                    else:
-                        ya = mod_power(alpha, xa_num, q_num)
-                        yb = mod_power(alpha, xb_num, q_num)
-                        ka = mod_power(yb, xa_num, q_num)
-                        kb = mod_power(ya, xb_num, q_num)
+            elif not (1 < xa_num < q_num and 1 < xb_num < q_num):
+                message = "1 < XA, XB < q required"
 
-            except ValueError:
-                message = "All values must be numbers."
+            else:
+                ya = mod_power(alpha_num, xa_num, q_num)
+                yb = mod_power(alpha_num, xb_num, q_num)
+                ka = mod_power(yb, xa_num, q_num)
+                kb = mod_power(ya, xb_num, q_num)
 
-    return render_template(
-        "index.html",
-        q=q, xa=xa, xb=xb,
-        ya=ya, yb=yb, ka=ka, kb=kb,
-        alpha=alpha,
-        message=message
-    )
+        except:
+            message = "Enter valid values"
+
+    return render_template("index.html",
+                           q=q, alpha=alpha, xa=xa, xb=xb,
+                           ya=ya, yb=yb, ka=ka, kb=kb,
+                           message=message)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
