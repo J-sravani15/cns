@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Diffie-Hellman Key Exchange</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      border: 2px solid black;
+      padding: 30px;
+      width: 420px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+    }
+
+    .message {
+      color: red;
+      font-weight: bold;
+    }
+
+    .result {
+      color: green;
+      font-weight: bold;
+      text-align: left;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>Diffie-Hellman Key Exchange</h2>
+
+    <form method="POST">
+      Prime Number (q):<br>
+      <input type="number" name="q" value="{{ q }}"><br>
+
+      Primitive Root / Base (alpha):<br>
+      <input type="number" name="alpha" value="{{ alpha }}"><br>
+
+      Private Key of Xa:<br>
+      <input type="number" name="xa" value="{{ xa }}"><br>
+
+      Private Key of Xb:<br>
+      <input type="number" name="xb" value="{{ xb }}"><br>
+
+      <button type="submit">Generate Keys</button>
+    </form>
+
+    {% if message %}
+    <p class="message">{{ message }}</p>
+    {% endif %}
+
+    {% if ya != "" %}
+    <div class="result">
+      <p>Public Key of Ya: {{ ya }}</p>
+      <p>Public Key of Yb: {{ yb }}</p>
+      <p>Shared Key computed by Ya: {{ ka }}</p>
+      <p>Shared Key computed by Yb: {{ kb }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+</body>
+
+</html>

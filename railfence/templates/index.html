@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Rail Fence Cipher</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      border: 2px solid black;
+      padding: 30px;
+      width: 350px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+    }
+
+    .message {
+      color: red;
+      font-weight: bold;
+    }
+
+    .result {
+      color: green;
+      font-weight: bold;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>Rail Fence Cipher</h2>
+
+    <form method="POST">
+      Enter Text:<br>
+      <input type="text" name="text" value="{{ text }}" placeholder="Enter text here"><br>
+
+      Enter Number of Rails:<br>
+      <input type="number" name="rails" value="{{ rails }}" placeholder="Enter rails"><br>
+
+      <button type="submit" name="action" value="encrypt">Encrypt</button>
+      <button type="submit" name="action" value="decrypt">Decrypt</button>
+    </form>
+
+    {% if message %}
+    <p class="message">{{ message }}</p>
+    {% endif %}
+
+    {% if result %}
+    <h3 class="result">{{ result_label }}: {{ result }}</h3>
+    {% endif %}
+  </div>
+
+</body>
+
+</html>
