@@ -126,10 +126,11 @@
     {% endif %}
   </div>
 
-  <!-- 🔥 AJAX FOR PRIMITIVE ROOT -->
+  <!-- ✅ FIXED SCRIPT -->
   <script>
-    document.getElementById("q").addEventListener("input", function () {
-      let q = this.value;
+    function loadRoots() {
+      let q = document.getElementById("q").value;
+      let selectedAlpha = "{{ alpha }}"; // retain selected value
 
       if (q === "") return;
 
@@ -151,10 +152,22 @@
             let opt = document.createElement("option");
             opt.value = root;
             opt.textContent = root;
+
+            // ✅ KEEP SELECTED AFTER SUBMIT
+            if (root == selectedAlpha) {
+              opt.selected = true;
+            }
+
             dropdown.appendChild(opt);
           });
         });
-    });
+    }
+
+    // ✅ When user types q
+    document.getElementById("q").addEventListener("input", loadRoots);
+
+    // ✅ When page reloads after submit
+    window.onload = loadRoots;
   </script>
 
 </body>
